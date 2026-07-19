@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fastapi-template"
+version = "0.1.0"
+description = "Template api"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi[standard]>=0.112.1",
+    "pydantic-settings>=2.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "openapi-generator-cli>=7.23.0",
+    "pytest>=8.3.2",
+]
+
+[tool.setuptools.packages.find]
+where = [
+    "app/src",
+]
+
+[tool.setuptools]
+py-modules = [
+    "main",
+]
+
+[tool.pytest.ini_options]
+pythonpath = [
+    "app/src",
+]
+testpaths = [
+    "app/tests",
+]

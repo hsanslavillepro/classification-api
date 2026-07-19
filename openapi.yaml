@@ -1,0 +1,109 @@
+openapi: 3.0.3
+info:
+  title: FastAPI Template API
+  version: 0.1.0
+  description: Starter OpenAPI contract for the FastAPI template.
+servers:
+  - url: http://localhost:8000
+    description: Local development server
+tags:
+  - name: default
+    description: Default API endpoints
+  - name: probes
+    description: Kubernetes probe endpoints
+paths:
+  /hello:
+    get:
+      operationId: getHello
+      summary: Say hello
+      tags:
+        - default
+      responses:
+        "200":
+          description: Hello response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HelloResponse"
+  /health:
+    get:
+      operationId: getHealth
+      summary: Health check
+      tags:
+        - probes
+      responses:
+        "200":
+          description: Service health status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProbeResponse"
+  /ready:
+    get:
+      operationId: getReady
+      summary: Readiness check
+      tags:
+        - probes
+      responses:
+        "200":
+          description: Service readiness status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProbeResponse"
+        "503":
+          description: Service is not ready
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProbeResponse"
+  /live:
+    get:
+      operationId: getLive
+      summary: Liveness check
+      tags:
+        - probes
+      responses:
+        "200":
+          description: Service liveness status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProbeResponse"
+  /startup:
+    get:
+      operationId: getStartup
+      summary: Startup check
+      tags:
+        - probes
+      responses:
+        "200":
+          description: Service startup status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProbeResponse"
+        "503":
+          description: Service has not completed startup
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProbeResponse"
+components:
+  schemas:
+    HelloResponse:
+      type: object
+      required:
+        - message
+      properties:
+        message:
+          type: string
+          example: Hello from FastAPI template
+    ProbeResponse:
+      type: object
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          example: ok
