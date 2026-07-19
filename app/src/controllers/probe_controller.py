@@ -1,17 +1,12 @@
 from config import get_logger
-from generated.apis.default_api_base import BaseDefaultApi
 from generated.apis.probes_api_base import BaseProbesApi
-from generated.models.hello_response import HelloResponse
 from generated.models.probe_response import ProbeResponse
 
 logger = get_logger(__name__)
 
 
-class DefaultController(BaseDefaultApi, BaseProbesApi):
-    async def get_hello(self) -> HelloResponse:
-        logger.debug("Handling get_hello")
-        return HelloResponse(message="Hello from FastAPI template")
-
+class ProbeController(BaseProbesApi):
+    
     async def get_health(self) -> ProbeResponse:
         logger.debug("Handling get_health")
         return ProbeResponse(status="ok")

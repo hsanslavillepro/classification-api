@@ -51,6 +51,8 @@ APP_NAME="My API"
 APP_VERSION="1.2.3"
 ENVIRONMENT="dev"
 APP_LOG_LEVEL=DEBUG
+CLASSIFICATION_LABELS="Shopping,Cinema,Bank"
+CLASSIFICATION_MODEL_CACHE_DIR=".cache/huggingface"
 ```
 
 Use configuration in application code through:
@@ -63,6 +65,11 @@ settings = get_settings()
 
 The FastAPI app reads its title, version, and description from this
 configuration.
+
+`CLASSIFICATION_LABELS` is a comma-separated list of categories passed to the
+zero-shot `facebook/bart-large-mnli` classifier.
+`CLASSIFICATION_MODEL_CACHE_DIR` controls where the Hugging Face model and
+tokenizer files are downloaded.
 
 Logging is configured in:
 

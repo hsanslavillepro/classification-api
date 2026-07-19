@@ -57,6 +57,7 @@ logs/
 *.sqlite3
 
 # ML models and generated artifacts
+.cache/
 models/
 artifacts/
 checkpoints/

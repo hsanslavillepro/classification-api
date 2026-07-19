@@ -1,20 +1,23 @@
+from unittest.mock import Mock
+
 import pytest
 
 from config import LOGGER_NAME
 from config.settings import Settings
-from controllers.default_controller import DefaultController
-from generated.apis.default_api_base import BaseDefaultApi
+from controllers.classification_controller import ClassificationController
+from controllers.probe_controller import ProbeController
+from generated.apis.classification_api_base import BaseClassificationApi
 from generated.apis.probes_api_base import BaseProbesApi
-from main import app
+from main import app, create_app
 
 
-controller = DefaultController()
+controller = ProbeController()
+classification_controller = ClassificationController()
 
 
 def test_api_routes_are_registered() -> None:
     paths = set(app.openapi()["paths"])
 
-    assert "/hello" in paths
     assert "/health" in paths
     assert "/ready" in paths
     assert "/live" in paths
@@ -22,11 +25,16 @@ def test_api_routes_are_registered() -> None:
 
 
 @pytest.mark.anyio
-async def test_hello_controller() -> None:
-    response = await controller.get_hello()
+async def test_application_startup_loads_classification_service_with_mock() -> None:
+    mocked_classification_service = Mock()
+    test_app = create_app(
+        startup_classification_service=mocked_classification_service
+    )
 
-    assert response.model_dump() == {"message": "Hello from FastAPI template"}
+    async with test_app.router.lifespan_context(test_app):
+        pass
 
+    mocked_classification_service.load.assert_called_once_with()
 
 @pytest.mark.anyio
 async def test_probe_controllers() -> None:
@@ -39,13 +47,24 @@ async def test_probe_controllers() -> None:
 def test_controller_implements_generated_contract_operations() -> None:
     generated_operation_names = {
         name
-        for base in (BaseDefaultApi, BaseProbesApi)
+        for base in (BaseProbesApi,)
         for name in base.__dict__
         if name.startswith("get_")
     }
 
     for operation_name in generated_operation_names:
         assert hasattr(controller, operation_name)
+
+
+def test_classification_controller_implements_generated_contract_operations() -> None:
+    generated_operation_names = {
+        name
+        for name in BaseClassificationApi.__dict__
+        if name.startswith("classify_")
+    }
+
+    for operation_name in generated_operation_names:
+        assert hasattr(classification_controller, operation_name)
 
 
 def test_settings_can_be_loaded_from_environment(monkeypatch: pytest.MonkeyPatch) -> None:

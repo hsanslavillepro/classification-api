@@ -1,30 +1,70 @@
 openapi: 3.0.3
+
 info:
-  title: FastAPI Template API
+  title: Text Classification API
   version: 0.1.0
-  description: Starter OpenAPI contract for the FastAPI template.
+  description: API used to classify text and return categories matching a minimum confidence threshold.
+
 servers:
   - url: http://localhost:8000
     description: Local development server
+
 tags:
-  - name: default
-    description: Default API endpoints
+  - name: classification
+    description: Text classification endpoints
   - name: probes
     description: Kubernetes probe endpoints
+
 paths:
-  /hello:
-    get:
-      operationId: getHello
-      summary: Say hello
+  /classify:
+    post:
+      operationId: classifyText
+      summary: Classify a text
+      description: >
+        Classifies the provided text and returns all categories whose
+        matching percentage is greater than or equal to the requested threshold.
       tags:
-        - default
+        - classification
+
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ClassificationRequest"
+            example:
+              text: AWS cloud services monthly payment
+              threshold: 60
+
       responses:
         "200":
-          description: Hello response
+          description: List of matching categories ordered by percentage descending
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/HelloResponse"
+                type: array
+                items:
+                  $ref: "#/components/schemas/ClassificationResult"
+              example:
+                - category: SOFTWARE_AND_CLOUD
+                  percentage: 92.5
+                - category: OFFICE_EXPENSES
+                  percentage: 64.2
+
+        "422":
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+        "500":
+          description: Classification failure
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
   /health:
     get:
       operationId: getHealth
@@ -38,6 +78,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ProbeResponse"
+
   /ready:
     get:
       operationId: getReady
@@ -83,6 +124,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ProbeResponse"
+
         "503":
           description: Service has not completed startup
           content:
@@ -91,14 +133,46 @@ paths:
                 $ref: "#/components/schemas/ProbeResponse"
 components:
   schemas:
-    HelloResponse:
+    ClassificationRequest:
       type: object
       required:
-        - message
+        - text
+        - threshold
       properties:
-        message:
+        text:
           type: string
-          example: Hello from FastAPI template
+          minLength: 1
+          maxLength: 5000
+          description: Text to classify
+          example: AWS cloud services monthly payment
+
+        threshold:
+          type: number
+          format: float
+          minimum: 0
+          maximum: 100
+          description: Minimum matching percentage required for a category
+          example: 60
+
+    ClassificationResult:
+      type: object
+      required:
+        - category
+        - percentage
+      properties:
+        category:
+          type: string
+          description: Predicted category
+          example: SOFTWARE_AND_CLOUD
+
+        percentage:
+          type: number
+          format: float
+          minimum: 0
+          maximum: 100
+          description: Percentage indicating how well the text matches the category
+          example: 92.5
+
     ProbeResponse:
       type: object
       required:
@@ -107,3 +181,12 @@ components:
         status:
           type: string
           example: ok
+
+    ErrorResponse:
+      type: object
+      required:
+        - detail
+      properties:
+        detail:
+          type: string
+          example: The classification request is invalid
